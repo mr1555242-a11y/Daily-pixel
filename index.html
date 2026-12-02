@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily pixel — Micro-Journaling &amp; Visual Storytelling</title>
+  <style>
+    :root {
+      --bg: #0c0f1d;
+      --card: #151a30;
+      --card-2: #1d2442;
+      --text: #f3f6ff;
+      --muted: #a2aed4;
+      --accent: #facc15;
+      --accent-2: #38bdf8;
+      --pink: #f472b6;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 740px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #272252, #111629);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; }
+    .moods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mood-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mood-btn.active {
+      background: var(--accent);
+      color: #161303;
+      border-color: var(--accent);
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input {
+      flex: 1;
+      min-width: 210px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #161303;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .canvas-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas {
+      width: 240px;
+      height: 240px;
+      image-rendering: pixelated;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: #090c18;
+    }
+    .caption {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+    .archive-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .archive-title { font-size: 13px; font-weight: 600; }
+    .archive-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill-mini {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="tag">Reddit's Game of the Day Hackathon • Interactive Prototype</div>
+      <h1>Daily pixel</h1>
+      <p class="sub">Daily pixel makes daily creativity simple and joyful. Turn fleeting moments, micro-emotions, and short prompts into curated pixel art memories.</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Capture Moment &amp; Emotion</h2>
+      <div class="moods" id="moodList">
+        <button class="mood-btn active" data-mood="Joyful" onclick="pickMood(this)">☀️ Joyful</button>
+        <button class="mood-btn" data-mood="Calm" onclick="pickMood(this)">🌊 Calm</button>
+        <button class="mood-btn" data-mood="Inspired" onclick="pickMood(this)">✨ Inspired</button>
+        <button class="mood-btn" data-mood="Reflective" onclick="pickMood(this)">🌙 Reflective</button>
+      </div>
+      <div class="row">
+        <input id="momentInput" type="text" placeholder="Write a quick moment (e.g., Sunset breeze &amp; a small win today)..." value="Sunset breeze &amp; a small creative win today" />
+        <button class="primary" onclick="generatePixel()">Generate Daily Pixel</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Live Pixel Masterpiece</h2>
+      <div class="canvas-box">
+        <canvas id="pixelCanvas" width="16" height="16"></canvas>
+        <div class="caption" id="artCaption">Mood: <strong>Joyful</strong> — "Sunset breeze &amp; a small creative win today"</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Daily Pixel Archive</h2>
+      <div id="archiveList">
+        <div class="archive-item">
+          <div>
+            <div class="archive-title">Morning light &amp; fresh start</div>
+            <div class="archive-note">Synthesized into a 16×16 emotional pixel tile</div>
+          </div>
+          <span class="pill-mini">Joyful</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedMood = 'Joyful';
+
+    const palettes = {
+      Joyful: ['#facc15', '#fb923c', '#f472b6', '#fef08a', '#38bdf8'],
+      Calm: ['#38bdf8', '#2dd4bf', '#818cf8', '#bae6fd', '#1e293b'],
+      Inspired: ['#c084fc', '#f472b6', '#facc15', '#34d399', '#1e1b4b'],
+      Reflective: ['#6366f1', '#94a3b8', '#f59e0b', '#312e81', '#0f172a']
+    };
+
+    function pickMood(btn) {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedMood = btn.dataset.mood;
+    }
+
+    function hashText(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function generatePixel() {
+      const text = document.getElementById('momentInput').value.trim() || 'Everyday creative spark';
+      const canvas = document.getElementById('pixelCanvas');
+      const ctx = canvas.getContext('2d');
+      const colors = palettes[selectedMood] || palettes.Joyful;
+      let seed = hashText(text + '|' + selectedMood);
+
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 8; x++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const color = colors[seed % colors.length];
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
+          ctx.fillRect(15 - x, y, 1, 1);
+        }
+      }
+
+      document.getElementById('artCaption').innerHTML =
+        `Mood: <strong>${escapeHtml(selectedMood)}</strong> — "${escapeHtml(text)}"`;
+
+      const archive = document.getElementById('archiveList');
+      const item = document.createElement('div');
+      item.className = 'archive-item';
+      item.innerHTML = `
+        <div>
+          <div class="archive-title">${escapeHtml(text)}</div>
+          <div class="archive-note">Saved to daily visual journal</div>
+        </div>
+        <span class="pill-mini">${escapeHtml(selectedMood)}</span>
+      `;
+      archive.prepend(item);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    generatePixel();
+  </script>
+</body>
+</html>
